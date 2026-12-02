@@ -1,1421 +1,401 @@
-<html>
-    <head>
-        <title>Piano Tiles</title>
-        <script type="text/javascript">
-			var gamemode = 0; //0 is classic game
-							  //1 is double tiles
-							  //2 is letters mode
-							  //3 is switch mode
-			var classicGameCounter = 0;
-			var sec = 0;
-			var millisec = 0;
-			var mmmsec = 0;
-			var secTimer;
-			var millisecTimer;
-			var mmmsecTimer;
-			var moveDisplayDownTimer;
-			var moveDisplayDownCounter=0;
-			var currentRowKeyCode;
-			var currentRowBlackTile;
-			var letterArray = ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"];
-            var letter;
-            var element;
-            var keyCodeArray = [65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90]
-            var keyCode;
-            var rowAtBottom=0;
-			var currentRowKeyCode;
-			
-			window.onload=function(){
-				init();
-			}
-			
-			//Main author: Tommy Chao
-			function init(){
-				rowHolder = document.getElementById("rowHolder");
-				rowHolder.style.top = window.getComputedStyle(rowHolder, null).top;
-				row1 = document.getElementById("row1");
-				row1.style.top = window.getComputedStyle(row1, null).top;
-				row2 = document.getElementById("row2");
-				row2.style.top = window.getComputedStyle(row2, null).top;
-				row3 = document.getElementById("row3");
-				row3.style.top = window.getComputedStyle(row3, null).top;
-				row4 = document.getElementById("row4");
-				row4.style.top = window.getComputedStyle(row4, null).top;
-				row5 = document.getElementById("row5");
-				row5.style.top = window.getComputedStyle(row5, null).top;
-				
-			}
-			
-			//Main author: Tommy Chao
-			function startClassicGame(){
-				moveDisplayDownCounter=0;
-				rowAtBottom=0;
-				document.getElementById("display").style.backgroundColor="khaki";
-				resetStyleTops();
-				resetTimer();
-				resetAllTiles();
-			    randomizeAllTiles();
-			}
-			
-			//Main author: Tommy Chao
-			function startDoubleGame(){
-				moveDisplayDownCounter=0;
-				rowAtBottom=0;
-				document.getElementById("display").style.backgroundColor="khaki";
-				resetStyleTops();
-				resetTimer();
-				resetAllTiles();
-			    randomizeAllTiles();
-			}
-			
-			//Main author: Tommy Chao
-			function startLettersGame(){
-				moveDisplayDownCounter=0;
-				rowAtBottom=0;
-				document.getElementById("display").style.backgroundColor="khaki";
-				resetStyleTops();
-				resetTimer();
-				resetAllTiles();
-			    randomizeAllTiles();
-			}
-			
-			//Main author: Tommy Chao
-			function resetStyleTops(){
-				rowHolder.style.top = -300+"px";
-				row1.style.top = 0+"px";
-				row2.style.top = 0+"px";
-				row3.style.top = 0+"px";
-				row4.style.top = 0+"px";
-				row5.style.top = 0+"px";
-			}
-			
-			//Main author: Tommy Chao
-			function resetTimer(){
-				clearInterval(secTimer);
-				clearInterval(millisecTimer);
-				clearInterval(mmmsecTimer);
-				sec = 0;
-				millisec = 0;
-				mmmsec = 0;
-				document.getElementById("seconds").innerHTML = sec;
-				document.getElementById("millisec").innerHTML = millisec;
-				document.getElementById("mmmsec").innerHTML = mmmsec;
-			}
-			
-			//Main author: Jenny Chau
-			function startTimer(){
-				for (var i=1; i<4; i++){
-					if(document.getElementById("tile1"+i).style.backgroundColor=="black"){ //USE DOUBLE EQUALS SIGN
-						resetTimer();
-					}
-				}
-				secTimer = setInterval(function(){
-					sec++;
-					document.getElementById("seconds").innerHTML = sec;
-				}, 1000); 
-				millisecTimer = setInterval(function(){
-					millisec++;
-					if(millisec==10){
-						millisec = 0;
-					}
-					document.getElementById("millisec").innerHTML = millisec;
-				}, 100); 
-				mmmsecTimer = setInterval(function(){
-					mmmsec++;
-					if(mmmsec==10){
-						mmmsec = 0;
-					}
-					document.getElementById("mmmsec").innerHTML = mmmsec;
-				}, 10);
-			}
-			
-			//Main author: Tommy Chao
-			function resetAllTiles(){
-				for (var i=1; i<=5; i++){//the "5" is the number of rows in the game, change it accordingly
-					for (var j=1; j<=4; j++){//the "4" is the number of tiles per row (static)
-						document.getElementById("tile"+i+j).style.backgroundColor="white";
-						document.getElementById("tile"+i+j).innerHTML = "";
-						document.getElementById("tile1"+j).removeEventListener("click", row1BlackTileClicked);
-						document.getElementById("tile2"+j).removeEventListener("click", row2BlackTileClicked);
-						document.getElementById("tile3"+j).removeEventListener("click", row3BlackTileClicked);
-						document.getElementById("tile4"+j).removeEventListener("click", row4BlackTileClicked);
-						document.getElementById("tile5"+j).removeEventListener("click", row5BlackTileClicked);
-						document.getElementById("tile"+i+j).removeEventListener("click", redTileClicked);
-					}
-				}
-				classicGameCounter=0;
-			}
-			
-			function randomizeAllTiles(){
-				for (var i=1; i<=5; i++){//the "5" is the number of rows in the game, change it accordingly
-					var blackTile = parseInt(Math.random()*4+1);//picks a number from 1-4, and makes the corresponding tile black
-					var tileToHit = document.getElementById("tile"+i+blackTile);
-					tileToHit.style.backgroundColor="black";
-					if (gamemode==1){
-						var secondTileCreated = false;
-						while (!secondTileCreated){
-							var blackTile2 = parseInt(Math.random()*4+1);
-							var tile2ToHit = document.getElementById("tile"+i+blackTile2);
-							if(tile2ToHit.style.backgroundColor!="black"){
-								tile2ToHit.style.backgroundColor="black";
-								secondTileCreated = true;
-							}
-						}
-					}
-					if (gamemode==2){
-						element = Math.floor(Math.random()*letterArray.length); //choose a random number that is in the range of the amount of letters in the alphabet
-						letter = letterArray[element]; //random letter is chosen from the array using the random number
-						tileToHit.innerHTML=letter; //sets the innerHTML of the black tile to the letter
-					}
-				}
-				randomizeRow1();
-			}
-			
-			//111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
-			//Main author: Tommy Chao
-			function randomizeRow1(){
-				makeRow1RedTiles();
-				if (gamemode==3){
-					var randomizer;
-					randomizer = parseInt(Math.random()*4)+1;
-					if (randomizer==1){
-						makeNewRow1BlackTile();
-					}
-				}
-				for (var j=1; j<=4; j++){
-					if(document.getElementById("tile1"+j).style.backgroundColor=="black"){ //USE DOUBLE EQUALS SIGN
-						document.getElementById("tile1"+j).addEventListener("click", row1BlackTileClicked);
-						document.getElementById("tile1"+j).removeEventListener("click", redTileClicked);
-						if (gamemode==2){
-							if(j==1){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile1"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							else if(j==2){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile1"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}	
-							else if(j==3){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile1"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							else if(j==4){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile1"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							if (document.getElementById("tile1"+j).style.backgroundColor == "white"){
-								document.getElementById("tile1"+j).innerHTML = ""; 
-							}
-						}else {
-							if(j==1){
-								currentRowKeyCode=70;
-								currentRowBlackTile=j;
-							}
-							else if(j==2){
-								currentRowKeyCode=71;
-								currentRowBlackTile=j;
-							}	
-							else if(j==3){
-								currentRowKeyCode=72;
-								currentRowBlackTile=j;
-							}
-							else if(j==4){
-								currentRowKeyCode=74;
-								currentRowBlackTile=j;
-							}
-						}
-					}
-			    }
-			}
-			
-			//Main author: Tommy Chao
-			function makeRow1RedTiles(){
-				for (var j=1; j<=4; j++){
-					var otherTiles = document.getElementById("tile1"+j);
-					otherTiles.addEventListener("click", redTileClicked);
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function row1BlackTileClicked(){
-				if(classicGameCounter==0){
-					if (gamemode!=1)
-						startTimer();
-				}
-				this.style.backgroundColor="gray";
-				this.removeEventListener("click", row1BlackTileClicked);
-				if (gamemode!=1){
-					increaseClassicGameCounter();
-					if(classicGameCounter!=1){
-						row5.style.top = (parseInt(row5.style.top)-750)+"px" //moves row to the top
-						resetRow5Tiles();
-						if(classicGameCounter<29){
-							makeNewRow5BlackTile();
-						}
-					}else {
-						document.getElementById("display").style.backgroundColor="white";
-					}
-					randomizeRow2();
-					moveDisplayDownAndCheckWin();
-				}else {
-					if ((document.getElementById("tile11").style.backgroundColor!="black")&&(document.getElementById("tile12").style.backgroundColor!="black")&&(document.getElementById("tile13").style.backgroundColor!="black")&&(document.getElementById("tile14").style.backgroundColor!="black")){
-						increaseClassicGameCounter();
-						if(classicGameCounter==1){
-							startTimer();
-						};
-						if(classicGameCounter!=1){
-							row5.style.top = (parseInt(row5.style.top)-750)+"px" //moves row to the top
-							resetRow5Tiles();
-							if(classicGameCounter<29){
-								makeNewRow5BlackTile();
-							}
-						}else {
-							document.getElementById("display").style.backgroundColor="white";
-						}
-						randomizeRow2();
-						moveDisplayDownAndCheckWin();
-					}
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function resetRow1Tiles(){
-				for (var j=1; j<=4; j++){//the "4" is the number of tiles per row (static)
-					document.getElementById("tile1"+j).style.backgroundColor="white";
-					document.getElementById("tile1"+j).removeEventListener("click", row1BlackTileClicked);
-					document.getElementById("tile1"+j).removeEventListener("click", redTileClicked);
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function makeNewRow1BlackTile(){
-				for (var j=1; j<=4; j++){
-					document.getElementById("tile1"+j).style.backgroundColor="white"; //USE DOUBLE EQUALS SIGN
-			    }
-				var newBlackTile = parseInt(Math.random()*4+1);//picks a number from 1-4, and makes the tile that is sent to the top black
-				var newTile1ToHit = document.getElementById("tile1"+newBlackTile);
-				newTile1ToHit.style.backgroundColor="black";
-				if ((gamemode==1)&&(classicGameCounter!=0)){
-					var secondTileCreated = false;
-					while (!secondTileCreated){
-						var blackTile2 = parseInt(Math.random()*4+1);
-						var tile2ToHit = document.getElementById("tile1"+blackTile2);
-						if(tile2ToHit.style.backgroundColor!="black"){
-							tile2ToHit.style.backgroundColor="black";
-							secondTileCreated = true;
-						}
-					}
-				}
-				if ((gamemode==2)&&(classicGameCounter!=0)){
-					letter = letterArray[Math.floor(Math.random()*letterArray.length)];
-					element = Math.floor(Math.random()*letterArray.length);
-					letter = letterArray[element];
-					newTile1ToHit.innerHTML=letter;
-				}
-			}
-			
-			
-			//222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222
-			//Main author: Tommy Chao
-			function randomizeRow2(){
-				makeRow2RedTiles();
-				if (gamemode==3){
-					var randomizer;
-					randomizer = parseInt(Math.random()*4)+1;
-					if (randomizer==1){
-						makeNewRow2BlackTile();
-					}
-				}
-				for (var j=1; j<=4; j++){
-					if(document.getElementById("tile2"+j).style.backgroundColor=="black"){ //USE DOUBLE EQUALS SIGN
-						document.getElementById("tile2"+j).addEventListener("click", row2BlackTileClicked);
-						document.getElementById("tile2"+j).removeEventListener("click", redTileClicked);
-						if (gamemode==2){
-							if(j==1){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile2"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							else if(j==2){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile2"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}	
-							else if(j==3){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile2"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							else if(j==4){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile2"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							if (document.getElementById("tile1"+j).style.backgroundColor == "white"){
-								document.getElementById("tile1"+j).innerHTML = ""; 
-							}
-						}else {
-							if(j==1){
-								currentRowKeyCode=70;
-								currentRowBlackTile=j;
-							}
-							else if(j==2){
-								currentRowKeyCode=71;
-								currentRowBlackTile=j;
-							}	
-							else if(j==3){
-								currentRowKeyCode=72;
-								currentRowBlackTile=j;
-							}
-							else if(j==4){
-								currentRowKeyCode=74;
-								currentRowBlackTile=j;
-							}
-						}
-					}
-			    }
-			}
-			
-			//Main author: Tommy Chao
-			function makeRow2RedTiles(){
-				for (var j=1; j<=4; j++){
-					var otherTiles = document.getElementById("tile2"+j);
-					otherTiles.addEventListener("click", redTileClicked);
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function row2BlackTileClicked(){
-				this.style.backgroundColor="gray";
-				this.removeEventListener("click", row2BlackTileClicked);
-				if (gamemode!=1){
-					increaseClassicGameCounter();
-					row1.style.top = (parseInt(row1.style.top)-750)+"px" //moves row to the top
-					resetRow1Tiles();
-					if(classicGameCounter<25){
-						makeNewRow1BlackTile();
-					}
-					randomizeRow3();
-					moveDisplayDownAndCheckWin();
-				}else {
-					if ((document.getElementById("tile21").style.backgroundColor!="black")&&(document.getElementById("tile22").style.backgroundColor!="black")&&(document.getElementById("tile23").style.backgroundColor!="black")&&(document.getElementById("tile24").style.backgroundColor!="black")){
-						increaseClassicGameCounter();
-						row1.style.top = (parseInt(row1.style.top)-750)+"px" //moves row to the top
-						resetRow1Tiles();
-						if(classicGameCounter<25){
-							makeNewRow1BlackTile();
-						}
-						randomizeRow3();
-						moveDisplayDownAndCheckWin();
-					}
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function resetRow2Tiles(){
-				for (var j=1; j<=4; j++){//the "4" is the number of tiles per row (static)
-					document.getElementById("tile2"+j).style.backgroundColor="white";
-					document.getElementById("tile2"+j).removeEventListener("click", row2BlackTileClicked);
-					document.getElementById("tile2"+j).removeEventListener("click", redTileClicked);
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function makeNewRow2BlackTile(){
-				for (var j=1; j<=4; j++){
-					document.getElementById("tile2"+j).style.backgroundColor="white"; //USE DOUBLE EQUALS SIGN
-			    }
-				var newBlackTile = parseInt(Math.random()*4+1);//picks a number from 1-4, and makes the tile that is sent to the top black
-				var newTile2ToHit = document.getElementById("tile2"+newBlackTile);
-				newTile2ToHit.style.backgroundColor="black";
-				if (gamemode==1){
-					var secondTileCreated = false;
-					while (!secondTileCreated){
-						var blackTile2 = parseInt(Math.random()*4+1);
-						var tile2ToHit = document.getElementById("tile2"+blackTile2);
-						if(tile2ToHit.style.backgroundColor!="black"){
-							tile2ToHit.style.backgroundColor="black";
-							secondTileCreated = true;
-						}
-					}
-				}
-				if (gamemode==2){
-					letter = letterArray[Math.floor(Math.random()*letterArray.length)];
-					element = Math.floor(Math.random()*letterArray.length);
-					letter = letterArray[element];
-					newTile2ToHit.innerHTML=letter;
-				}
-			}
-			
-			
-			//3333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333
-			//Main author: Tommy Chao
-			function randomizeRow3(){
-				makeRow3RedTiles();
-				if (gamemode==3){
-					var randomizer;
-					randomizer = parseInt(Math.random()*4)+1;
-					if (randomizer==1){
-						makeNewRow3BlackTile();
-					}
-				}
-				for (var j=1; j<=4; j++){
-					if(document.getElementById("tile3"+j).style.backgroundColor=="black"){ //USE DOUBLE EQUALS SIGN
-						document.getElementById("tile3"+j).addEventListener("click", row3BlackTileClicked);
-						document.getElementById("tile3"+j).removeEventListener("click", redTileClicked);
-						if (gamemode==2){
-							if(j==1){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile3"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							else if(j==2){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile3"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}	
-							else if(j==3){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile3"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							else if(j==4){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile3"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							if (document.getElementById("tile1"+j).style.backgroundColor == "white"){
-								document.getElementById("tile1"+j).innerHTML = ""; 
-							}
-						}else {
-							if(j==1){
-								currentRowKeyCode=70;
-								currentRowBlackTile=j;
-							}
-							else if(j==2){
-								currentRowKeyCode=71;
-								currentRowBlackTile=j;
-							}	
-							else if(j==3){
-								currentRowKeyCode=72;
-								currentRowBlackTile=j;
-							}
-							else if(j==4){
-								currentRowKeyCode=74;
-								currentRowBlackTile=j;
-							}
-						}
-					}
-			    }
-			}
-			
-			//Main author: Tommy Chao
-			function makeRow3RedTiles(){
-				for (var j=1; j<=4; j++){
-					var otherTiles = document.getElementById("tile3"+j);
-					otherTiles.addEventListener("click", redTileClicked);
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function row3BlackTileClicked(){
-				this.style.backgroundColor="gray";
-				this.removeEventListener("click", row3BlackTileClicked);
-				if (gamemode!=1){
-					increaseClassicGameCounter();
-					row2.style.top = (parseInt(row2.style.top)-750)+"px" //moves row to the top
-					resetRow2Tiles();
-					if(classicGameCounter<26){
-						makeNewRow2BlackTile();
-					}
-					randomizeRow4();
-					moveDisplayDownAndCheckWin();
-				}else {
-					if ((document.getElementById("tile31").style.backgroundColor!="black")&&(document.getElementById("tile32").style.backgroundColor!="black")&&(document.getElementById("tile33").style.backgroundColor!="black")&&(document.getElementById("tile34").style.backgroundColor!="black")){
-						increaseClassicGameCounter();
-						row2.style.top = (parseInt(row2.style.top)-750)+"px" //moves row to the top
-						resetRow2Tiles();
-						if(classicGameCounter<26){
-							makeNewRow2BlackTile();
-						}
-						randomizeRow4();
-						moveDisplayDownAndCheckWin();
-					}
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function resetRow3Tiles(){
-				for (var j=1; j<=4; j++){//the "4" is the number of tiles per row (static)
-					document.getElementById("tile3"+j).style.backgroundColor="white";
-					document.getElementById("tile3"+j).removeEventListener("click", row3BlackTileClicked);
-					document.getElementById("tile3"+j).removeEventListener("click", redTileClicked);
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function makeNewRow3BlackTile(){
-				for (var j=1; j<=4; j++){
-					document.getElementById("tile3"+j).style.backgroundColor="white"; //USE DOUBLE EQUALS SIGN
-			    }
-				var newBlackTile = parseInt(Math.random()*4+1);//picks a number from 1-4, and makes the tile that is sent to the top black
-				var newTile3ToHit = document.getElementById("tile3"+newBlackTile);
-				newTile3ToHit.style.backgroundColor="black";
-				if (gamemode==1){
-					var secondTileCreated = false;
-					while (!secondTileCreated){
-						var blackTile2 = parseInt(Math.random()*4+1);
-						var tile2ToHit = document.getElementById("tile3"+blackTile2);
-						if(tile2ToHit.style.backgroundColor!="black"){
-							tile2ToHit.style.backgroundColor="black";
-							secondTileCreated = true;
-						}
-					}
-				}
-				if (gamemode==2){
-					letter = letterArray[Math.floor(Math.random()*letterArray.length)];
-					element = Math.floor(Math.random()*letterArray.length);
-					letter = letterArray[element];
-					newTile3ToHit.innerHTML=letter;
-				}
-			}
-			
-			
-			//444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444
-			//Main author: Tommy Chao
-			function randomizeRow4(){
-				makeRow4RedTiles();
-				if (gamemode==3){
-					var randomizer;
-					randomizer = parseInt(Math.random()*4)+1;
-					if (randomizer==1){
-						makeNewRow4BlackTile();
-					}
-				}
-				for (var j=1; j<=4; j++){
-					if(document.getElementById("tile4"+j).style.backgroundColor=="black"){ //USE DOUBLE EQUAL SIGN
-						document.getElementById("tile4"+j).addEventListener("click", row4BlackTileClicked);
-						document.getElementById("tile4"+j).removeEventListener("click", redTileClicked);
-						if (gamemode==2){
-							if(j==1){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile4"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							else if(j==2){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile4"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}	
-							else if(j==3){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile4"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							else if(j==4){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile4"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							if (document.getElementById("tile1"+j).style.backgroundColor == "white"){
-								document.getElementById("tile1"+j).innerHTML = ""; 
-							}
-						}else {
-							if(j==1){
-								currentRowKeyCode=70;
-								currentRowBlackTile=j;
-							}
-							else if(j==2){
-								currentRowKeyCode=71;
-								currentRowBlackTile=j;
-							}	
-							else if(j==3){
-								currentRowKeyCode=72;
-								currentRowBlackTile=j;
-							}
-							else if(j==4){
-								currentRowKeyCode=74;
-								currentRowBlackTile=j;
-							}
-						}
-					}
-			    }
-			}
-			
-			//Main author: Tommy Chao
-			function makeRow4RedTiles(){
-				for (var j=1; j<=4; j++){
-					var otherTiles = document.getElementById("tile4"+j);
-					otherTiles.addEventListener("click", redTileClicked);
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function row4BlackTileClicked(){
-				this.style.backgroundColor="gray";
-				this.removeEventListener("click", row4BlackTileClicked);
-				if (gamemode!=1){
-					increaseClassicGameCounter();
-					row3.style.top = (parseInt(row3.style.top)-750)+"px" //moves row to the top
-					resetRow3Tiles();
-					if(classicGameCounter<27){
-						makeNewRow3BlackTile();
-					}
-					randomizeRow5();
-					moveDisplayDownAndCheckWin();
-				}else {
-					if ((document.getElementById("tile41").style.backgroundColor!="black")&&(document.getElementById("tile42").style.backgroundColor!="black")&&(document.getElementById("tile43").style.backgroundColor!="black")&&(document.getElementById("tile44").style.backgroundColor!="black")){
-						increaseClassicGameCounter();
-						row3.style.top = (parseInt(row3.style.top)-750)+"px" //moves row to the top
-						resetRow3Tiles();
-						if(classicGameCounter<27){
-							makeNewRow3BlackTile();
-						}
-						randomizeRow5();
-						moveDisplayDownAndCheckWin();
-					}
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function resetRow4Tiles(){
-				for (var j=1; j<=4; j++){//the "4" is the number of tiles per row (static)
-					document.getElementById("tile4"+j).style.backgroundColor="white";
-					document.getElementById("tile4"+j).removeEventListener("click", row4BlackTileClicked);
-					document.getElementById("tile4"+j).removeEventListener("click", redTileClicked);
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function makeNewRow4BlackTile(){
-				for (var j=1; j<=4; j++){
-					document.getElementById("tile4"+j).style.backgroundColor="white"; //USE DOUBLE EQUALS SIGN
-			    }
-				var newBlackTile = parseInt(Math.random()*4+1);//picks a number from 1-4, and makes the tile that is sent to the top black
-				var newTile4ToHit = document.getElementById("tile4"+newBlackTile);
-				newTile4ToHit.style.backgroundColor="black";
-				if (gamemode==1){
-					var secondTileCreated = false;
-					while (!secondTileCreated){
-						var blackTile2 = parseInt(Math.random()*4+1);
-						var tile2ToHit = document.getElementById("tile4"+blackTile2);
-						if(tile2ToHit.style.backgroundColor!="black"){
-							tile2ToHit.style.backgroundColor="black";
-							secondTileCreated = true;
-						}
-					}
-				}
-				if (gamemode==2){
-					letter = letterArray[Math.floor(Math.random()*letterArray.length)];
-					element = Math.floor(Math.random()*letterArray.length);
-					letter = letterArray[element];
-					newTile4ToHit.innerHTML=letter;
-				}
-			}
-			
-			
-			//55555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555
-			//Main author: Tommy Chao
-			function randomizeRow5(){
-				makeRow5RedTiles();
-				if (gamemode==3){
-					var randomizer;
-					randomizer = parseInt(Math.random()*4)+1;
-					if (randomizer==1){
-						makeNewRow5BlackTile();
-					}
-				}
-				for (var j=1; j<=4; j++){
-					if(document.getElementById("tile5"+j).style.backgroundColor=="black"){ //USE DOUBLE EQUALS SIGN
-						document.getElementById("tile5"+j).addEventListener("click", row5BlackTileClicked);
-						document.getElementById("tile5"+j).removeEventListener("click", redTileClicked);
-						if (gamemode==2){
-							if(j==1){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile5"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							else if(j==2){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile5"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}	
-							else if(j==3){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile5"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							else if(j==4){
-								currentRowKeyCode=keyCodeArray[letterArray.indexOf(document.getElementById("tile5"+j).innerHTML)];
-								currentRowBlackTile=j;
-							}
-							if (document.getElementById("tile1"+j).style.backgroundColor == "white"){
-								document.getElementById("tile1"+j).innerHTML = ""; 
-							}
-						}else {
-							if(j==1){
-								currentRowKeyCode=70;
-								currentRowBlackTile=j;
-							}
-							else if(j==2){
-								currentRowKeyCode=71;
-								currentRowBlackTile=j;
-							}	
-							else if(j==3){
-								currentRowKeyCode=72;
-								currentRowBlackTile=j;
-							}
-							else if(j==4){
-								currentRowKeyCode=74;
-								currentRowBlackTile=j;
-							}
-						}
-					}
-			    }
-			}
-			
-			//Main author: Tommy Chao
-			function makeRow5RedTiles(){
-				for (var j=1; j<=4; j++){
-					var otherTiles = document.getElementById("tile5"+j);
-					otherTiles.addEventListener("click", redTileClicked);
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function row5BlackTileClicked(){
-				this.style.backgroundColor="gray";
-				this.removeEventListener("click", row5BlackTileClicked);
-				if (gamemode!=1){
-					increaseClassicGameCounter();
-					row4.style.top = (parseInt(row4.style.top)-750)+"px" //moves row to the top
-					resetRow4Tiles();
-					if(classicGameCounter<28){
-						makeNewRow4BlackTile();
-					}
-					randomizeRow1();
-					moveDisplayDownAndCheckWin();
-				}else {
-					if ((document.getElementById("tile51").style.backgroundColor!="black")&&(document.getElementById("tile52").style.backgroundColor!="black")&&(document.getElementById("tile53").style.backgroundColor!="black")&&(document.getElementById("tile54").style.backgroundColor!="black")){
-						increaseClassicGameCounter();
-						row4.style.top = (parseInt(row4.style.top)-750)+"px" //moves row to the top
-						resetRow4Tiles();
-						if(classicGameCounter<28){
-							makeNewRow4BlackTile();
-						}
-						randomizeRow1();
-						moveDisplayDownAndCheckWin();
-					}
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function resetRow5Tiles(){
-				for (var j=1; j<=4; j++){//the "4" is the number of tiles per row (static)
-					document.getElementById("tile5"+j).style.backgroundColor="white";
-					document.getElementById("tile5"+j).removeEventListener("click", row5BlackTileClicked);
-					document.getElementById("tile5"+j).removeEventListener("click", redTileClicked);
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function makeNewRow5BlackTile(){
-				for (var j=1; j<=4; j++){
-					document.getElementById("tile5"+j).style.backgroundColor="white"; //USE DOUBLE EQUALS SIGN
-			    }
-				var newBlackTile = parseInt(Math.random()*4+1);//picks a number from 1-4, and makes the tile that is sent to the top black
-				var newTile5ToHit = document.getElementById("tile5"+newBlackTile);
-				newTile5ToHit.style.backgroundColor="black";
-				if (gamemode==1){
-					var secondTileCreated = false;
-					while (!secondTileCreated){
-						var blackTile2 = parseInt(Math.random()*4+1);
-						var tile2ToHit = document.getElementById("tile5"+blackTile2);
-						if(tile2ToHit.style.backgroundColor!="black"){
-							tile2ToHit.style.backgroundColor="black";
-							secondTileCreated = true;
-						}
-					}
-				}
-				if (gamemode==2){
-					letter = letterArray[Math.floor(Math.random()*letterArray.length)];
-					element = Math.floor(Math.random()*letterArray.length);
-					letter = letterArray[element];
-					newTile5ToHit.innerHTML=letter;
-				}
-			}
-			
-			
-			//---------------------------------------------------------------------------------------------------------------------------------------
-			//Main author: Tommy Chao
-			function increaseClassicGameCounter(){
-				classicGameCounter++;
-			}
-			
-			//Main author: Tommy Chao
-			function redTileClicked(){
-				this.style.backgroundColor="red";
-				this.removeEventListener("click", redTileClicked);
-				if (gamemode!=1){
-					alert("You lose... You hit "+classicGameCounter+" black tiles! \n Your time was "+sec+"."+millisec+mmmsec+"''.");
-				}else {
-					alert("You lose... You hit "+classicGameCounter+" pairs of black tiles! \n Your time was "+sec+"."+millisec+mmmsec+"''.");
-				}
-				document.getElementById("display").style.backgroundColor="khaki";
-				resetStyleTops();
-				resetTimer();
-				resetAllTiles();
-				if (gamemode==1){
-					startDoubleGame();
-				}else if (gamemode==2){
-					startLettersGame();
-				}else{
-					startClassicGame();
-				}
-			}
-			
-			//Main author: Tommy Chao
-			function moveDisplayDownAndCheckWin(){
-				moveDisplayDownCounter=0;
-				moveDisplayDownTimer = setInterval(function(){
-					rowHolder.style.top = parseInt(rowHolder.style.top)+15+"px";
-					moveDisplayDownCounter++
-					if(moveDisplayDownCounter==10){
-						clearInterval(moveDisplayDownTimer);
-						checkForWin();
-					}
-					//alert(moveDisplayDownCounter);
-				}, 1);
-			}
-			
-			//Main author: Tommy Chao
-			function checkForWin(){
-				if(classicGameCounter==30){ //this number is number of tiles needed to win, to change this, you have to change all the "if(classicGameCounter<[number])" in the row1BlackTileClicked(), row2BlackTileClicked(), row3... functions
-					var time = sec+"."+millisec+mmmsec;
-					if (gamemode==0){
-						alert("Congratulations! You beat classic mode! \n Your time was "+sec+"."+millisec+mmmsec+"''.");
-						if ((time < parseFloat(document.getElementById("bestClassicTime").innerHTML))||(document.getElementById("bestClassicTime").innerHTML=="")){
-							document.getElementById("bestClassicTime").innerHTML=" "+time+"''";
-						}
-					}else if (gamemode==1){
-						alert("Congratulations! You beat double tiles mode! \n Your time was "+sec+"."+millisec+mmmsec+"''.");
-						if ((time < parseFloat(document.getElementById("bestDoubleTime").innerHTML))||(document.getElementById("bestDoubleTime").innerHTML=="")){
-							document.getElementById("bestDoubleTime").innerHTML=" "+time+"''";
-						}
-					}else if (gamemode==2){
-						alert("Congratulations! You beat letters mode! \n Your time was "+sec+"."+millisec+mmmsec+"''.");
-						if ((time < parseFloat(document.getElementById("bestLettersTime").innerHTML))||(document.getElementById("bestLettersTime").innerHTML=="")){
-							document.getElementById("bestLettersTime").innerHTML=" "+time+"''";
-						}
-					}else{
-						alert("Congratulations! You beat switch mode! \n Your time was "+sec+"."+millisec+mmmsec+"''.");
-						if ((time < parseFloat(document.getElementById("bestSwitchTime").innerHTML))||(document.getElementById("bestSwitchTime").innerHTML=="")){
-							document.getElementById("bestSwitchTime").innerHTML=" "+time+"''";
-						}
-					}
-					document.getElementById("display").style.backgroundColor="khaki";
-					resetStyleTops();
-					resetTimer();
-					resetAllTiles();
-					if (gamemode==1){
-						startDoubleGame();
-					}else if (gamemode==2){
-						startLettersGame();
-					}else{
-						startClassicGame();
-					}
-				}
-			}
-			
-			//moved timer function to the top
-			
-			var rowAtBottom=0;
-			var currentRowKeyCode;
-
-			function row1TilePressed(e){
-				//console.log("position of row1 is " + (parseInt(row1.style.top))+"px");
-				if (e.keyCode==currentRowKeyCode){
-					if(classicGameCounter==0){
-						if (gamemode!=1){
-							startTimer();
-						}
-					}
-					document.getElementById("tile1" + currentRowBlackTile).style.backgroundColor="gray";
-					document.getElementById("tile1" + currentRowBlackTile).removeEventListener("click", row1BlackTileClicked);
-					if (gamemode!=1){
-						increaseClassicGameCounter();
-						if(classicGameCounter!=1){
-							row5.style.top = (parseInt(row5.style.top)-750)+"px" //moves row to the top
-							resetRow5Tiles();
-							if(classicGameCounter<29){
-								makeNewRow5BlackTile();
-							}
-						}else {
-							document.getElementById("display").style.backgroundColor="white";
-						}
-						randomizeRow2();
-						moveDisplayDownAndCheckWin();
-					}else {
-						if ((document.getElementById("tile11").style.backgroundColor!="black")&&(document.getElementById("tile12").style.backgroundColor!="black")&&(document.getElementById("tile13").style.backgroundColor!="black")&&(document.getElementById("tile14").style.backgroundColor!="black")){
-							increaseClassicGameCounter();
-							if(classicGameCounter!=1){
-								row5.style.top = (parseInt(row5.style.top)-750)+"px" //moves row to the top
-								resetRow5Tiles();
-								if(classicGameCounter<29){
-									makeNewRow5BlackTile();
-								}
-							}else {
-								document.getElementById("display").style.backgroundColor="white";
-							}
-							randomizeRow2();
-							moveDisplayDownAndCheckWin();
-						}
-					}
-				}else if (e.keyCode == 70){
-					redTilePressed(1, e.keyCode);
-				}
-				else if (e.keyCode == 71){
-					redTilePressed(1, e.keyCode);
-				}
-				else if (e.keyCode == 72){
-					redTilePressed(1, e.keyCode);
-				}
-				else if (e.keyCode == 74){
-					redTilePressed(1, e.keyCode);
-				}
-			}
-			
-			function row2TilePressed(e){	
-				//console.log("position of row2 is " + (parseInt(row2.style.top))+"px");
-					////alert("currentRowKeyCode is " + currentRowKeyCode);
-					//console.log("currentRowKeyCode is " + currentRowKeyCode);
-					//console.log("keyPressed is " + e.keyCode);
-				//console.log("position of row2 is " + (parseInt(row2.style.top))+"px");
-				if (e.keyCode==currentRowKeyCode){
-					document.getElementById("tile2" + currentRowBlackTile).style.backgroundColor="gray";
-					document.getElementById("tile2" + currentRowBlackTile).removeEventListener("click", row2BlackTileClicked);
-					increaseClassicGameCounter();
-					row1.style.top = (parseInt(row1.style.top)-750)+"px" //moves row to the top
-					resetRow1Tiles();
-					if(classicGameCounter<25){
-						makeNewRow1BlackTile();
-					}
-					randomizeRow3();
-					moveDisplayDownAndCheckWin();
-				}else if (e.keyCode == 70){
-					redTilePressed(2, e.keyCode);
-				}
-				else if (e.keyCode == 71){
-					redTilePressed(2, e.keyCode);
-				}
-				else if (e.keyCode == 72){
-					redTilePressed(2, e.keyCode);
-				}
-				else if (e.keyCode == 74){
-					redTilePressed(2, e.keyCode);
-				}
-			}
-			
-			function row3TilePressed(e){
-				//console.log("currentRowKeyCode is " + currentRowKeyCode);
-				//console.log("keyPressed is " + e.keyCode);			
-				//console.log("position of row3 is " + (parseInt(row3.style.top))+"px");
-				if (e.keyCode==currentRowKeyCode){
-					document.getElementById("tile3" + currentRowBlackTile).style.backgroundColor="gray";
-					document.getElementById("tile3" + currentRowBlackTile).removeEventListener("click", row3BlackTileClicked);
-					increaseClassicGameCounter();
-					row2.style.top = (parseInt(row2.style.top)-750)+"px" //moves row to the top
-					resetRow2Tiles();
-					if(classicGameCounter<26){
-						makeNewRow2BlackTile();
-					}
-					randomizeRow4();
-					moveDisplayDownAndCheckWin();
-				}else if (e.keyCode == 70){
-					redTilePressed(3, e.keyCode);
-				}
-				else if (e.keyCode == 71){
-					redTilePressed(3, e.keyCode);
-				}
-				else if (e.keyCode == 72){
-					redTilePressed(3, e.keyCode);
-				}
-				else if (e.keyCode == 74){
-					redTilePressed(3, e.keyCode);
-				}
-			}
-			
-			function row4TilePressed(e){
-				//console.log("currentRowKeyCode is " + currentRowKeyCode);		
-				//console.log("keyPressed is " + e.keyCode);
-				//console.log("position of row4 is " + (parseInt(row4.style.top))+"px");
-				if (e.keyCode==currentRowKeyCode){
-					document.getElementById("tile4" + currentRowBlackTile).style.backgroundColor="gray";
-					document.getElementById("tile4" + currentRowBlackTile).removeEventListener("click", row4BlackTileClicked);
-					increaseClassicGameCounter();
-					row3.style.top = (parseInt(row3.style.top)-750)+"px" //moves row to the top
-					resetRow3Tiles();
-					if(classicGameCounter<27){
-						makeNewRow3BlackTile();
-					}
-					randomizeRow5();
-					moveDisplayDownAndCheckWin();
-				}else if (e.keyCode == 70){
-					redTilePressed(4, e.keyCode);
-				}
-				else if (e.keyCode == 71){
-					redTilePressed(4, e.keyCode);
-				}
-				else if (e.keyCode == 72){
-					redTilePressed(4, e.keyCode);
-				}
-				else if (e.keyCode == 74){
-					redTilePressed(4, e.keyCode);
-				}
-			}
-			
-			function row5TilePressed(e){	
-			//console.log(". is " + currentRowKeyCode);	
-			//console.log("keyPressed is " + e.keyCode);			
-				//console.log("position of row5 is " + (parseInt(row5.style.top))+"px");
-				if (e.keyCode==currentRowKeyCode){
-					document.getElementById("tile5" + currentRowBlackTile).style.backgroundColor="gray";
-					document.getElementById("tile5" + currentRowBlackTile).removeEventListener("click", row5BlackTileClicked);
-					increaseClassicGameCounter();
-					row4.style.top = (parseInt(row4.style.top)-750)+"px" //moves row to the top
-					rowAtBottom=rowAtBottom-750;
-					resetRow4Tiles();
-					if(classicGameCounter<28){
-						makeNewRow4BlackTile();
-					}
-					if (classicGameCounter<30){
-						randomizeRow1();
-					}
-					moveDisplayDownAndCheckWin();
-				}else if (e.keyCode == 70){
-					redTilePressed(5, e.keyCode);
-				}
-				else if (e.keyCode == 71){
-					redTilePressed(5, e.keyCode);
-				}
-				else if (e.keyCode == 72){
-					redTilePressed(5, e.keyCode);
-				}
-				else if (e.keyCode == 74){
-					redTilePressed(5, e.keyCode);
-				}
-			}
-			
-			function redTilePressed(tileNum, keyCode){
-				var redTile;
-				if (keyCode == 70){
-					redTile = 1;
-				}
-				else if (keyCode == 71){
-					redTile = 2;
-				}
-				else if (keyCode == 72){
-					redTile = 3;
-				}
-				else if (keyCode == 74){
-					redTile = 4;
-				}
-				document.getElementById("tile"+tileNum+redTile).style.backgroundColor="red";
-				alert("You lose... You hit "+classicGameCounter+" black tiles! \n Your time was "+sec+"."+millisec+mmmsec+"''.");
-				document.getElementById("display").style.backgroundColor="khaki";
-				resetStyleTops();
-				resetTimer();
-				resetAllTiles();
-				if (gamemode==1){
-					startDoubleGame();
-				}else if (gamemode==2){
-					startLettersGame();
-				}else{
-					startClassicGame();
-				}
-			}
-			
-			function handleKeyDown(e){
-				if (e.keyCode==49){
-					gamemode=0;
-					startClassicGame();
-				}else if (e.keyCode==50){
-					gamemode=1;
-					startDoubleGame();
-				}else if (e.keyCode==51){
-					gamemode=2;
-					startLettersGame();
-				}else if (e.keyCode==52){
-					gamemode=3;
-					startClassicGame();
-				}else{
-					if((parseInt(row1.style.top))==rowAtBottom && document.getElementById("tile11").style.backgroundColor!="gray" && document.getElementById("tile12").style.backgroundColor!="gray" && document.getElementById("tile13").style.backgroundColor!="gray" && document.getElementById("tile14").style.backgroundColor!="gray"){
-						//alert("currentRowBlackTile is " + currentRowBlackTile + " in row1");
-						row1TilePressed(e);
-					}
-					
-					else if((parseInt(row2.style.top))==rowAtBottom&& document.getElementById("tile21").style.backgroundColor!="gray" && document.getElementById("tile22").style.backgroundColor!="gray" && document.getElementById("tile23").style.backgroundColor!="gray" && document.getElementById("tile24").style.backgroundColor!="gray"){
-						//alert("currentRowBlackTile is " + currentRowBlackTile + " in row2");
-						row2TilePressed(e);
-					}
-					
-					else if((parseInt(row3.style.top))==rowAtBottom && document.getElementById("tile31").style.backgroundColor!="gray" && document.getElementById("tile32").style.backgroundColor!="gray" && document.getElementById("tile33").style.backgroundColor!="gray" && document.getElementById("tile34").style.backgroundColor!="gray"){
-						//alert("currentRowBlackTile is " + currentRowBlackTile + " in row3");
-						row3TilePressed(e);
-					}
-					
-					else if((parseInt(row4.style.top))==rowAtBottom && document.getElementById("tile41").style.backgroundColor!="gray" && document.getElementById("tile42").style.backgroundColor!="gray" && document.getElementById("tile43").style.backgroundColor!="gray" && document.getElementById("tile44").style.backgroundColor!="gray"){
-						//alert("currentRowBlackTile is " + currentRowBlackTile + " in row4");
-						row4TilePressed(e);
-					}
-					
-					else if((parseInt(row5.style.top))==rowAtBottom && document.getElementById("tile51").style.backgroundColor!="gray" && document.getElementById("tile52").style.backgroundColor!="gray" && document.getElementById("tile53").style.backgroundColor!="gray" && document.getElementById("tile54").style.backgroundColor!="gray"){
-						//alert("currentRowBlackTile is " + currentRowBlackTile + " in row5");
-						row5TilePressed(e);
-					}
-				}
-			}   	
-        </script>
-        <style type="text/css">
-			*{
-				font-weight: bold;
-				font-family: Arial;
-				background-color:#fffacd;
-			}
-			
-			#instructions{
-				position:absolute;
-				left:-50%
-				float:left;
-				text-align:center;
-				word-wrap: break-word;
-				width:400px;
-			}
-			
-			#scoreboard {
-				position:absolute;
-				left:22%;
-				top:17%;
-				font-size:18px;
-			}
-			
-			#classicTimesDiv{
-				border:1px solid black;
-				text-align:center;
-				background-color:lightCoral;
-				padding:2px;
-			}
-			
-			#bestClassicTime{
-				background-color:lightCoral;
-			}
-			
-			#doubleTimesDiv{
-				border:1px solid black;
-				text-align:center;
-				background-color:gold;
-				padding:2px;
-			}
-			
-			#bestDoubleTime{
-				background-color:gold;
-			}
-			
-			#lettersTimesDiv{
-				border:1px solid black;
-				text-align:center;
-				background-color:paleGreen;
-				padding:2px;
-			}
-			
-			#bestLettersTime{
-				background-color:paleGreen;
-			}
-			
-			#switchTimesDiv{
-				border:1px solid black;
-				text-align:center;
-				background-color:paleTurquoise;
-				padding:2px;
-			}
-			
-			#bestSwitchTime{
-				background-color:paleTurquoise;
-			}
-			
-			#display {
-				position:relative;
-				border:1px solid #424242;
-				background-color:#f0e68c;
-				width:400px;
-				height:600px;
-				margin:auto;
-				z-index: 1;
-			}
-			.row {
-				position:relative;
-			    box-sizing:border-box;
-				background-color:green;
-				width:400px;
-				height:150px;
-			}
-			
-			.tile {
-				box-sizing:border-box;
-				float:left;
-				border:1px solid #424242;
-				background-color:white;
-				width:100px;
-				height:150px;
-                color: white;
-                text-align: center;
-                font-size: 30px;
-                padding: 25px;
-				padding-top: 60px;
-			}
-			
-			#score {
-				position:absolute;
-				left:15%;
-			}
-			
-			#rowHolder {
-				position:relative;
-				top:-300px;
-			}
-			
-			#timer {
-				position: absolute;
-				margin:auto;
-				text-align: center;
-				color: red;
-				font-size: 25px; 
-				font-weight: bold;
-				z-index: 2;
-				top:-100px;
-				height:100px;
-				width:400px;
-			}
-			
-			#tile11 {
-				background-color:white;
-			}
-			
-			#tile12 {
-				background-color:white;
-			}
-			
-			#tile13 {
-				background-color:white;
-			}
-			
-			#tile14 {
-				background-color:white;
-			}
-			
-			#tile21 {
-				background-color:white;
-			}
-			
-			#tile22 {
-				background-color:white;
-			}
-			
-			#tile23 {
-				background-color:white;
-			}
-			
-			#tile24 {
-				background-color:white;
-			}
-			
-			#tile31 {
-				background-color:white;
-			}
-			
-			#tile32 {
-				background-color:white;
-			}
-			
-			#tile33 {
-				background-color:white;
-			}
-			
-			#tile34 {
-				background-color:white;
-			}
-			
-			#tile41 {
-				background-color:white;
-			}
-			
-			#tile42 {
-				background-color:white;
-			}
-			
-			#tile43 {
-				background-color:white;
-			}
-			
-			#tile44 {
-				background-color:white;
-			}
-			
-			#tile51 {
-				background-color:white;
-			}
-			
-			#tile52 {
-				background-color:white;
-			}
-			
-			#tile53 {
-				background-color:white;
-			}
-			
-			#tile54 {
-				background-color:white;
-			}        
-        </style>
-    </head>
-    <body onkeydown="handleKeyDown(event)">
-        <input id="startClassicGameButton" type="button" value="Classic Mode (1)" onclick="gamemode=0; startClassicGame();">
-        <input id="startDoubleGameButton" type="button" value="Double Tiles Mode (2)" onclick="gamemode=1; startDoubleGame();">
-        <input id="startLettersGameButton" type="button" value="Letters Mode (3)" onclick="gamemode=2; startLettersGame();">
-        <input id="startSwitchGameButton" type="button" value="Switch Mode (4)" onclick="gamemode=3; startClassicGame();">
-		<h1><div id="score"></div></h1><!-- this is just a place holder-->
-		<span id="instructions">Instructions:<br><br>Welcome to Piano Tiles! There are four different game modes to our special edition of Piano Tiles. All game modes consist of 30 rows of tiles. Use the <u>"fghj"</u> keys or 
-			click each black tile to play.
-			<br><br><u>Classic Mode:</u> Starting at the bottom, click/press all of the black tiles while avoiding all of the white tiles. More tiles will appear as you click/press them.
-			<br><br><u>Double Mode:</u> Press every PAIR of black tiles while avoiding all of the white tiles.
-			<br><br><u>Letters Mode:</u> Press all of the black tiles according to the letter indicated on the tile. Pressing any other letter will result in a loss.
-			<br><br><u>Switch Mode:</u> Click/press all of the black tiles while avoiding all of the white tiles. HOWEVER, every time you press a black tile, the next black tile has a chance to switch to a different column, so watch out!
-			<br><br>Aim for the lowest times possible and have fun!</span>
-        <div id="display">
-			<div id="timer"><br><br><span id="seconds">0</span>.<span id="millisec">0</span><span id="mmmsec">0</span>"</div>
-			<div id="rowHolder">
-				<div class="row" id="row5">
-					<div class="tile" id="tile51"></div>
-					<div class="tile" id="tile52"></div>
-					<div class="tile" id="tile53"></div>
-					<div class="tile" id="tile54"></div>
-				</div>
-				<div class="row" id="row4">
-					<div class="tile" id="tile41"></div>
-					<div class="tile" id="tile42"></div>
-					<div class="tile" id="tile43"></div>
-					<div class="tile" id="tile44"></div>
-				</div>
-				<div class="row" id="row3">
-					<div class="tile" id="tile31"></div>
-					<div class="tile" id="tile32"></div>
-					<div class="tile" id="tile33"></div>
-					<div class="tile" id="tile34"></div>
-				</div>
-				<div class="row" id="row2">
-					<div class="tile" id="tile21"></div>
-					<div class="tile" id="tile22"></div>
-					<div class="tile" id="tile23"></div>
-					<div class="tile" id="tile24"></div>
-				</div>
-				<div class="row" id="row1">
-					<div class="tile" id="tile11"></div>
-					<div class="tile" id="tile12"></div>
-					<div class="tile" id="tile13"></div>
-					<div class="tile" id="tile14"></div>
-				</div>
-			</div>
-        </div>
-		<div id="scoreboard"><br>
-			<div id="classicTimesDiv">Classic Mode Best Time:<span id="bestClassicTime"></span></div><br>
-			<div id="doubleTimesDiv">Double Mode Best Time:<span id="bestDoubleTime"></span></div><br>
-			<div id="lettersTimesDiv">Letters Mode Best Time:<span id="bestLettersTime"></span></div><br>
-			<div id="switchTimesDiv">Switch Mode Best Time:<span id="bestSwitchTime"></span></div>
-		</div>
-    </body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>White Note — Endless Piano Tiles</title>
+<style>
+:root{color-scheme:dark;--bg:#050505;--panel:#101010;--line:#292929;--muted:#858585;--white:#f7f7f7}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit}
+.app{height:100dvh;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 42%,#111 0%,#080808 38%,#050505 76%)}
+.brand{width:min(100%,620px);height:58px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.brand-left{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.23em;font-weight:850}
+.brand-mark{width:22px;height:22px;border:1px solid #777;border-radius:7px;position:relative;transform:rotate(-8deg)}
+.brand-mark:before,.brand-mark:after{content:"";position:absolute;background:#fff;border-radius:4px}
+.brand-mark:before{width:5px;height:13px;left:4px;top:4px}
+.brand-mark:after{width:5px;height:8px;right:4px;bottom:4px}
+.brand-right{font-size:9px;letter-spacing:.18em;color:#777}
+.stats{width:min(100%,620px);display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:3px 0 12px;flex-shrink:0}
+.stat{background:rgba(255,255,255,.035);border:1px solid #202020;border-radius:12px;padding:9px 12px;min-width:0}
+.stat-label{font-size:8px;letter-spacing:.2em;color:#777;text-transform:uppercase}
+.stat-value{font-size:21px;line-height:1.25;font-weight:750;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stat-value small{font-size:11px;color:#999;font-weight:600}
+.stage{position:relative;isolation:isolate;overflow:hidden;width:min(100%,560px);flex:1;min-height:260px;max-height:calc(100dvh - 180px);border:1px solid #2b2b2b;border-radius:22px;background:#070707;box-shadow:0 20px 80px #000,0 0 35px #ffffff08}
+#game{display:block;width:100%;height:100%;touch-action:none}
+.stage:after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:22px;box-shadow:inset 0 0 50px #0008}
+.overlay{position:absolute;z-index:3;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,#050505d9,#050505f2)}
+.overlay.hidden{display:none}
+.menu-card{width:min(100%,370px);text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#bdbdbd;border:1px solid #373737;background:#141414;padding:7px 11px;border-radius:99px;font-size:9px;letter-spacing:.19em;font-weight:750}
+.eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff}
+h1{font-size:clamp(47px,12vw,76px);line-height:.88;letter-spacing:-.085em;margin:23px 0 14px;font-weight:900}
+.subtitle{color:#969696;font-size:12px;line-height:1.7;max-width:280px;margin:0 auto 22px}
+.group-label{font-size:8px;letter-spacing:.22em;color:#777;text-align:left;margin:17px 0 8px 2px}
+.segment{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.segment.speed{grid-template-columns:repeat(4,1fr)}
+.choice{background:#111;border:1px solid #303030;border-radius:10px;padding:11px 8px;color:#999;font-size:11px;font-weight:700;cursor:pointer;transition:.15s}
+.choice.active{background:#f3f3f3;color:#080808;border-color:#f3f3f3;box-shadow:0 0 22px #fff2}
+.choice:focus-visible,.start:focus-visible,.again:focus-visible{outline:2px solid white;outline-offset:3px}
+.choice span{display:block;font-size:8px;font-weight:500;opacity:.7;margin-top:3px}
+.start,.again{border:0;background:#f4f4f4;color:#080808;border-radius:12px;padding:14px 18px;font-size:12px;font-weight:850;letter-spacing:.08em;width:100%;margin-top:21px;cursor:pointer;transition:transform .15s,background .15s}
+.start:hover,.again:hover{background:#fff;transform:translateY(-1px)}
+.footnote{color:#656565;font-size:9px;line-height:1.6;margin:14px 0 0}
+.game-over h2{font-size:42px;letter-spacing:-.06em;margin:20px 0 5px}
+.final-score{font-size:58px;line-height:1.1;font-weight:900;letter-spacing:-.08em;margin:5px 0}
+.final-label{font-size:9px;letter-spacing:.2em;color:#888}
+.over-stats{display:flex;justify-content:center;gap:24px;margin:20px 0 4px}
+.over-stat b{display:block;font-size:20px}
+.over-stat span{font-size:8px;letter-spacing:.16em;color:#777}
+.hint{width:min(100%,560px);min-height:41px;display:flex;align-items:center;justify-content:center;text-align:center;color:#777;font-size:9px;letter-spacing:.08em;padding:8px 4px;flex-shrink:0}
+.hint strong{color:#ccc;font-weight:700}
+@media(max-height:650px){.brand{height:44px}.stats{margin-bottom:7px}.stat{padding:6px 10px}.stat-value{font-size:18px}.stage{max-height:calc(100dvh - 135px)}.hint{min-height:31px}.menu-card h1{margin:14px 0 10px}.subtitle{margin-bottom:12px}.group-label{margin-top:10px}.start{margin-top:13px}}
+@media(max-width:390px){.app{padding-left:9px;padding-right:9px}.stage{border-radius:17px}.stat{padding:8px}.stat-value{font-size:18px}.choice{padding:10px 5px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="brand">
+  <div class="brand-left"><span class="brand-mark"></span><span>WHITE NOTE</span></div>
+  <div class="brand-right">ENDLESS / NO SOUND</div>
+</header>
+<section class="stats" aria-live="polite">
+  <div class="stat"><div class="stat-label">Score</div><div class="stat-value" id="score">0</div></div>
+  <div class="stat"><div class="stat-label">Best</div><div class="stat-value" id="best">0</div></div>
+  <div class="stat"><div class="stat-label">Streak · Speed</div><div class="stat-value"><span id="streak">0</span> <small>·</small> <small id="speedReadout">1.0x</small></div></div>
+</section>
+<main class="stage" id="stage">
+  <canvas id="game" aria-label="Piano tile game area"></canvas>
+  <div class="overlay" id="menu">
+    <div class="menu-card">
+      <div class="eyebrow">ENDLESS MODE</div>
+      <h1>WHITE<br>NOTE</h1>
+      <p class="subtitle">Follow the white paths. Keep your touch moving. One missed tile ends the run.</p>
+      <div class="group-label">CHOOSE YOUR CONTROL</div>
+      <div class="segment">
+        <button class="choice active" data-mode="trace">TOUCH TRACE<span>Drag along curved tiles</span></button>
+        <button class="choice" data-mode="keys">KEYBOARD<span>Four straight lanes</span></button>
+      </div>
+      <div class="group-label">STARTING SPEED</div>
+      <div class="segment speed">
+        <button class="choice" data-speed="slow">SLOW</button>
+        <button class="choice active" data-speed="normal">NORMAL</button>
+        <button class="choice" data-speed="fast">FAST</button>
+        <button class="choice" data-speed="turbo">TURBO</button>
+      </div>
+      <button class="start" id="start">START RUN&nbsp; →</button>
+      <p class="footnote" id="menuHint">Touch and drag from the top of each tile to the bottom.<br>No music. Just focus.</p>
+    </div>
+  </div>
+  <div class="overlay hidden game-over" id="gameOver">
+    <div class="menu-card">
+      <div class="eyebrow">RUN COMPLETE</div>
+      <h2>Nice run.</h2>
+      <div class="final-score" id="finalScore">0</div>
+      <div class="final-label">TILES CLEARED</div>
+      <div class="over-stats">
+        <div class="over-stat"><b id="finalBest">0</b><span>PERSONAL BEST</span></div>
+        <div class="over-stat"><b id="finalStreak">0</b><span>BEST STREAK</span></div>
+      </div>
+      <button class="again" id="again">TRY AGAIN&nbsp; →</button>
+      <p class="footnote">The next run is waiting.</p>
+    </div>
+  </div>
+</main>
+<footer class="hint" id="hint">Choose a mode and speed to begin.</footer>
+</div>
+<script>
+(function(){
+"use strict";
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const stage=document.getElementById("stage");
+const menu=document.getElementById("menu");
+const gameOver=document.getElementById("gameOver");
+const scoreEl=document.getElementById("score");
+const bestEl=document.getElementById("best");
+const streakEl=document.getElementById("streak");
+const speedReadout=document.getElementById("speedReadout");
+const hint=document.getElementById("hint");
+const menuHint=document.getElementById("menuHint");
+let W=0,H=0,dpr=1,mode="trace",preset="normal";
+let running=false,raf=0,lastTime=0;
+let tiles=[],scroll=0,fall=0,nextTraceY=0,nextKeyY=0,lastLane=-1;
+let score=0,streak=0,bestStreak=0,best=0,activeTile=null,pointerId=null;
+const speeds={slow:0.78,normal:1,fast:1.28,turbo:1.62};
+const baseSpeeds={slow:92,normal:128,fast:169,turbo:213};
+const keyNames=["A","S","D","F"];
+const keyCodes={a:0,s:1,d:2,f:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
+try{best=Number(localStorage.getItem("whiteNoteBest")||0)||0}catch(e){best=0}
+bestEl.textContent=best;
+function random(min,max){return min+Math.random()*(max-min)}
+function resize(){
+  const r=stage.getBoundingClientRect();
+  W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  draw();
+}
+function speedNow(){
+  const start=baseSpeeds[preset]||128;
+  const ramp=mode==="trace"?score*.72:score*1.05;
+  return Math.min(start+ramp,mode==="trace"?355:520);
+}
+function updateHud(){
+  scoreEl.textContent=score;
+  bestEl.textContent=best;
+  streakEl.textContent=streak;
+  speedReadout.textContent=(speedNow()/(baseSpeeds.normal)).toFixed(1)+"x";
+}
+function makeTraceTile(y){
+  const laneW=W/4;
+  const lane=Math.floor(random(0,4));
+  const x0=laneW*(lane+.5)+random(-laneW*.12,laneW*.12);
+  const diagonal=Math.random()<.66;
+  let target=lane;
+  if(diagonal){target=Math.max(0,Math.min(3,lane+(Math.random()<.5?-1:1)))}
+  const x1=diagonal?laneW*(target+.5)+random(-laneW*.1,laneW*.1):x0+random(-laneW*.12,laneW*.12);
+  const len=random(95,225);
+  const curve=random(-.18,.18)*(x1-x0||laneW);
+  return {type:"trace",worldY:y,len,x0,x1,curve,width:random(34,49),progress:0,done:false};
+}
+function makeKeyTile(y){
+  let lane=Math.floor(random(0,4));
+  if(lane===lastLane&&Math.random()<.68)lane=(lane+1+Math.floor(random(0,3)))%4;
+  lastLane=lane;
+  return {type:"key",worldY:y,len:random(105,218),lane,done:false};
+}
+function buildTraceQueue(){
+  tiles=[];scroll=0;activeTile=null;pointerId=null;
+  let y=42;
+  for(let i=0;i<13;i++){
+    const tile=makeTraceTile(y);tiles.push(tile);
+    y+=tile.len+random(42,92);
+  }
+  nextTraceY=y;
+}
+function buildKeyQueue(){
+  tiles=[];fall=0;activeTile=null;pointerId=null;lastLane=-1;
+  let y=-230;
+  for(let i=0;i<14;i++){
+    const tile=makeKeyTile(y);tiles.push(tile);
+    y-=tile.len+random(75,145);
+  }
+  nextKeyY=y;
+}
+function startGame(){
+  score=0;streak=0;bestStreak=0;
+  if(mode==="trace")buildTraceQueue();else buildKeyQueue();
+  running=true;lastTime=performance.now();
+  menu.classList.add("hidden");gameOver.classList.add("hidden");
+  hint.innerHTML=mode==="trace"?"<strong>DRAG</strong> from the top of each white path to the bottom":"Press <strong>A S D F</strong> or <strong>← ↓ ↑ →</strong> when a tile reaches the line";
+  updateHud();draw();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+}
+function finishGame(){
+  if(!running)return;
+  running=false;activeTile=null;pointerId=null;
+  if(score>best){best=score;try{localStorage.setItem("whiteNoteBest",String(best))}catch(e){}}
+  document.getElementById("finalScore").textContent=score;
+  document.getElementById("finalBest").textContent=best;
+  document.getElementById("finalStreak").textContent=bestStreak;
+  updateHud();gameOver.classList.remove("hidden");
+  hint.textContent="Run ended · try another speed or control mode";
+  draw();cancelAnimationFrame(raf);
+}
+function clearTile(tile){
+  if(!tile||tile.done)return;
+  tile.done=true;score++;streak++;bestStreak=Math.max(bestStreak,streak);
+  if(mode==="trace"&&activeTile===tile)activeTile=null;
+  tiles=tiles.filter(t=>!t.done);
+  updateHud();
+}
+function fail(){finishGame()}
+function pointAt(tile,t){
+  const y=tile.worldY-scroll+ t*tile.len;
+  const inv=1-t;
+  const cx=tile.x0+2*inv*t*((tile.x0+tile.x1)/2+tile.curve);
+  const x=inv*inv*tile.x0+2*inv*t*((tile.x0+tile.x1)/2+tile.curve)+t*t*tile.x1;
+  return {x,y};
+}
+function closest(tile,x,y,maxT){
+  let bestDist=Infinity,bestT=0;
+  const steps=Math.max(10,Math.ceil(maxT*55));
+  for(let i=0;i<=steps;i++){
+    const t=maxT*i/steps,p=pointAt(tile,t);
+    const d=Math.hypot(p.x-x,p.y-y);
+    if(d<bestDist){bestDist=d;bestT=t}
+  }
+  return {distance:bestDist,t:bestT};
+}
+function pointerDown(e){
+  if(!running||mode!=="trace")return;
+  e.preventDefault();
+  if(activeTile)return;
+  const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const tile=tiles[0];
+  if(!tile){fail();return}
+  const near=closest(tile,x,y,.24);
+  if(near.distance>tile.width*.9){fail();return}
+  if(near.t>.22){fail();return}
+  activeTile=tile;pointerId=e.pointerId;tile.progress=Math.max(0,near.t);
+  canvas.setPointerCapture(e.pointerId);
+}
+function pointerMove(e){
+  if(!running||mode!=="trace"||!activeTile||e.pointerId!==pointerId)return;
+  e.preventDefault();
+  const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const near=closest(activeTile,x,y,1);
+  const tolerance=activeTile.width*1.05+8;
+  if(near.distance>tolerance){fail();return}
+  if(near.t<activeTile.progress-.10)return;
+  if(near.t-activeTile.progress>.36){fail();return}
+  activeTile.progress=Math.max(activeTile.progress,near.t);
+  if(activeTile.progress>=.985){clearTile(activeTile)}
+}
+function pointerUp(e){
+  if(pointerId!==null&&e.pointerId!==pointerId)return;
+  if(running&&activeTile&&!activeTile.done)fail();
+  activeTile=null;pointerId=null;
+}
+function handleLane(lane){
+  if(!running||mode!=="keys")return;
+  const tile=tiles[0];
+  if(!tile)return;
+  const endY=tile.worldY+fall+tile.len;
+  const hitLine=H-92;
+  const delta=endY-hitLine;
+  if(tile.lane===lane&&Math.abs(delta)<=68){clearTile(tile);return}
+  if(Math.abs(delta)<=105){fail()}
+}
+function frame(now){
+  if(!running)return;
+  const dt=Math.min(.035,Math.max(0,(now-lastTime)/1000));lastTime=now;
+  const velocity=speedNow();
+  if(mode==="trace"){
+    scroll+=velocity*dt;
+    while(nextTraceY-scroll<H+620){
+      const tile=makeTraceTile(nextTraceY);tiles.push(tile);
+      nextTraceY+=tile.len+random(42,92);
+    }
+    const first=tiles[0];
+    if(first&&!first.done&&first.worldY-scroll+first.len < -35){fail();return}
+  }else{
+    fall+=velocity*1.48*dt;
+    while(nextKeyY+fall>-650){
+      const tile=makeKeyTile(nextKeyY);tiles.push(tile);
+      nextKeyY-=tile.len+random(75,145);
+    }
+    const first=tiles[0];
+    if(first&&!first.done&&first.worldY+fall+first.len>H-92+78){fail();return}
+  }
+  draw();updateHud();
+  raf=requestAnimationFrame(frame);
+}
+function roundedRect(c,x,y,w,h,r){
+  const rr=Math.max(0,Math.min(r,w/2,h/2));
+  c.beginPath();c.moveTo(x+rr,y);c.arcTo(x+w,y,x+w,y+h,rr);c.arcTo(x+w,y+h,x,y+h,rr);c.arcTo(x,y+h,x,y,rr);c.arcTo(x,y,x+w,y,rr);c.closePath();
+}
+function tracePath(tile,from,to){
+  const start=pointAt(tile,from),end=pointAt(tile,to);
+  const mid=pointAt(tile,(from+to)/2);
+  const cpX=2*mid.x-(start.x+end.x)/2;
+  const cpY=2*mid.y-(start.y+end.y)/2;
+  ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.quadraticCurveTo(cpX,cpY,end.x,end.y);
+}
+function draw(){
+  if(!ctx||!W||!H)return;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#070707";ctx.fillRect(0,0,W,H);
+  const vignette=ctx.createRadialGradient(W*.5,H*.4,12,W*.5,H*.45,Math.max(W,H)*.75);
+  vignette.addColorStop(0,"#101010");vignette.addColorStop(1,"#050505");ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+  if(mode==="keys")drawKeyboard();else drawTrace();
+}
+function drawTrace(){
+  const first=tiles[0];
+  for(const tile of tiles){
+    const start=tile.worldY-scroll,end=start+tile.len;
+    if(end<-80||start>H+80)continue;
+    const isActive=tile===activeTile;
+    ctx.save();
+    ctx.lineCap="round";ctx.lineJoin="round";
+    tracePath(tile,0,1);
+    ctx.strokeStyle=isActive?"#ffffff":"#eaeaea";
+    ctx.lineWidth=tile.width;
+    ctx.shadowColor="#ffffff";ctx.shadowBlur=isActive?24:11;
+    ctx.stroke();
+    ctx.shadowBlur=0;
+    tracePath(tile,0,1);ctx.strokeStyle=isActive?"#fff":"#d8d8d8";ctx.lineWidth=tile.width*.70;ctx.stroke();
+    if(tile===first&&!isActive){
+      const p=pointAt(tile,0);
+      ctx.beginPath();ctx.arc(p.x,p.y,tile.width*.13,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
+    }
+    if(isActive){
+      tracePath(tile,0,Math.max(.01,tile.progress));
+      ctx.strokeStyle="#a9a9a9";ctx.lineWidth=tile.width*.17;ctx.shadowColor="#fff";ctx.shadowBlur=9;ctx.stroke();
+      const p=pointAt(tile,tile.progress);
+      ctx.beginPath();ctx.arc(p.x,p.y,tile.width*.22,0,Math.PI*2);ctx.fillStyle="#fff";ctx.shadowBlur=17;ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+function drawKeyboard(){
+  const laneW=W/4,hitLine=H-92;
+  ctx.save();ctx.strokeStyle="#222";ctx.lineWidth=1;
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(i*laneW,0);ctx.lineTo(i*laneW,H);ctx.stroke()}
+  ctx.strokeStyle="#777";ctx.globalAlpha=.45;ctx.setLineDash([4,8]);ctx.beginPath();ctx.moveTo(12,hitLine);ctx.lineTo(W-12,hitLine);ctx.stroke();ctx.setLineDash([]);
+  ctx.globalAlpha=1;
+  ctx.fillStyle="#777";ctx.font="700 9px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+  for(let i=0;i<4;i++)ctx.fillText(keyNames[i],laneW*(i+.5),H-29);
+  ctx.restore();
+  for(const tile of tiles){
+    const y=tile.worldY+fall,w=laneW*.70,x=laneW*tile.lane+(laneW-w)/2;
+    if(y+tile.len<-30||y>H+30)continue;
+    ctx.save();
+    ctx.shadowColor="#fff";ctx.shadowBlur=14;
+    roundedRect(ctx,x,y,w,tile.len,Math.min(22,w/2));
+    ctx.fillStyle="#f5f5f5";ctx.fill();
+    ctx.shadowBlur=0;
+    roundedRect(ctx,x+4,y+5,w-8,Math.max(12,tile.len-10),Math.min(18,w/2));
+    ctx.fillStyle="#fff";ctx.globalAlpha=.5;ctx.fill();
+    ctx.restore();
+  }
+}
+canvas.addEventListener("pointerdown",pointerDown);
+canvas.addEventListener("pointermove",pointerMove);
+canvas.addEventListener("pointerup",pointerUp);
+canvas.addEventListener("pointercancel",pointerUp);
+window.addEventListener("keydown",function(e){
+  if(!running||mode!=="keys")return;
+  const lane=keyCodes[e.key];
+  if(lane!==undefined){e.preventDefault();if(!e.repeat)handleLane(lane)}
+});
+document.querySelectorAll("[data-mode]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    if(running)return;
+    mode=btn.dataset.mode;
+    document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b===btn));
+    menuHint.innerHTML=mode==="trace"?"Touch and drag from the top of each tile to the bottom.<br>No music. Just focus.":"Use A S D F or the arrow keys when each tile reaches the line.<br>Four lanes. No diagonal paths.";
+    draw();
+  });
+});
+document.querySelectorAll("[data-speed]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    if(running)return;
+    preset=btn.dataset.speed;
+    document.querySelectorAll("[data-speed]").forEach(b=>b.classList.toggle("active",b===btn));
+    speedReadout.textContent=(speeds[preset]||1).toFixed(1)+"x";
+  });
+});
+document.getElementById("start").addEventListener("click",startGame);
+document.getElementById("again").addEventListener("click",startGame);
+window.addEventListener("resize",resize);
+if("ResizeObserver"in window)new ResizeObserver(resize).observe(stage);
+resize();
+speedReadout.textContent=(speeds[preset]||1).toFixed(1)+"x";
+})();
+</script>
+</body>
 </html>
